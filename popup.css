@@ -44,7 +44,6 @@ body {
   gap: 10px;
 }
 
-/* 名前は控えめに。主役はパスワードの一覧 */
 .title {
   font-size: 12px;
   font-weight: 600;
@@ -111,7 +110,6 @@ button:disabled {
   gap: 8px;
 }
 
-/* 1 行に収まらない分は右端で「…」にする (文字は全文入っている)。コピーはボタンから */
 .pw {
   flex: 1;
   min-width: 0;
@@ -133,7 +131,6 @@ button:disabled {
   color: var(--danger);
 }
 
-/* アイコンだけのボタン。普段は枠なしで控えめに、乗せたときだけ枠を出す */
 .icon-btn {
   flex: 0 0 auto;
   display: inline-flex;
@@ -156,7 +153,6 @@ button:disabled {
   display: block;
 }
 
-/* 右上の再生成・設定は、行ごとのコピーより少し大きく */
 .tools .icon-btn {
   width: 32px;
   height: 32px;

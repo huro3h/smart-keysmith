@@ -1,16 +1,11 @@
-// パスワード生成とプリセットの正規化。chrome API に触れないので Node からテストできる。
-// アルゴリズムと初期プリセットは以前の Web 版 (Passgen プリセット) と同じ。
-
 const UP = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const LO = "abcdefghijklmnopqrstuvwxyz";
 const DG = "0123456789";
-// 多くのサイトで通る記号。引用符・バックスラッシュ・括弧・<> などは弾くサイトがあるので入れない
 export const COMMON_SYM = "!@#$%&*-_+=?";
 const AMBIG = "0O1lI";
 export const MIN_LEN = 4;
 export const MAX_LEN = 128;
 
-// name が空のプリセットは presetLabel() が文字種と文字数から名前を作る (「英大小数字記号32」など)
 export const DEFAULT_PRESETS = [
   { id: "max32", name: "", len: 32, upper: true, lower: true, digit: true, sym: true, symbols: COMMON_SYM, each: true, ambig: false, alphaStart: false },
   { id: "std20", name: "", len: 20, upper: true, lower: true, digit: true, sym: true, symbols: COMMON_SYM, each: true, ambig: false, alphaStart: false },
@@ -19,12 +14,10 @@ export const DEFAULT_PRESETS = [
   { id: "bank12", name: "", len: 12, upper: true, lower: true, digit: true, sym: false, symbols: "", each: true, ambig: true, alphaStart: true },
 ];
 
-// 未知の id (削除済みなど) は先頭に戻す
 export function findPreset(presets, id) {
   return presets.find((p) => p.id === id) ?? presets[0];
 }
 
-// 保存値・読み込んだ JSON (Web 版の書き出しを含む。Web 版には id がない) を正規の形にそろえる
 export function normalizePreset(x) {
   const len = Math.round(Number(x?.len));
   const p = {
@@ -40,12 +33,10 @@ export function normalizePreset(x) {
     ambig: !!x?.ambig,
     alphaStart: !!x?.alphaStart,
   };
-  // 自動の名前と同じ文字列は「名前なし」として持つ (条件を変えたら名前も追従させるため)
   if (p.name === presetLabel({ ...p, name: "" })) p.name = "";
   return p;
 }
 
-// 表示名。名前を付けていなければ、選んだ文字種と文字数から作る
 export function presetLabel(p) {
   if (p.name) return p.name;
   const alpha = p.upper && p.lower ? "英大小" : p.upper ? "英大" : p.lower ? "英小" : "";
@@ -59,7 +50,6 @@ function filt(set, o) {
   return uniq([...set].filter((c) => !(o.ambig && AMBIG.includes(c)) && c !== " ").join(""));
 }
 
-// 0..n-1 を偏りなく返す (剰余の偏りを棄却法で避ける)
 function rand(n) {
   const lim = Math.floor(0x100000000 / n) * n;
   const b = new Uint32Array(1);
@@ -70,7 +60,6 @@ function rand(n) {
 
 const pick = (s) => s[rand(s.length)];
 
-// 生成できない条件ならメッセージ付きで throw する。オプション画面の検証にも使う
 function prepare(o) {
   const groups = [];
   if (o.upper) groups.push(filt(UP, o));
@@ -85,7 +74,6 @@ function prepare(o) {
   return { g, pool: uniq(g.join("")), alpha };
 }
 
-// 候補の文字数 (エントロピー表示用)
 export function poolSize(o) {
   return prepare(o).pool.length;
 }
@@ -94,7 +82,6 @@ export function generate(o) {
   const { g, pool, alpha } = prepare(o);
   const a = Array.from({ length: o.len }, () => pick(pool));
   if (o.each) {
-    // 各文字種を異なる位置へ確実に入れる (先頭英字なら先頭は避ける)
     const pos = [...Array(o.len).keys()].filter((i) => !(o.alphaStart && i === 0));
     for (let i = pos.length - 1; i > 0; i--) {
       const j = rand(i + 1);
@@ -105,7 +92,6 @@ export function generate(o) {
     });
   }
   if (o.alphaStart) a[0] = pick(alpha);
-  // 先頭を英字で上書きしたせいで欠けた文字種があれば引き直す
   if (o.each && !g.every((set) => a.some((c) => set.includes(c)))) return generate(o);
   return a.join("");
 }

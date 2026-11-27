@@ -1,5 +1,3 @@
-// generator.js は chrome API に触れないので Node から直接読める。
-// node --test test/
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DEFAULT_PRESETS as PRESETS, COMMON_SYM, findPreset, normalizePreset, generate, poolSize, presetLabel } from "../generator.js";
@@ -104,7 +102,6 @@ test("normalizePreset: 自動の名前と同じ名前は空にする", () => {
   const base = { ...PRESETS[0], id: "x" };
   assert.equal(normalizePreset({ ...base, name: "英大小数字記号32" }).name, "");
   assert.equal(normalizePreset({ ...base, name: " 英大小数字記号32 " }).name, "");
-  // 条件と合わない自動名風の名前は、ユーザーが付けた名前として残す
   assert.equal(normalizePreset({ ...base, name: "英大小数字記号20" }).name, "英大小数字記号20");
   assert.equal(normalizePreset({ ...base, name: "会社用" }).name, "会社用");
 });

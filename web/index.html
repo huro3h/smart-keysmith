@@ -10,8 +10,6 @@
     <link rel="stylesheet" href="web.css" />
   </head>
   <body>
-    <!-- 上にポップアップと同じパスワード一覧、歯車で下にオプション画面と同じ編集欄を開く。
-         id は拡張の popup.html / options.html と同じにする (popup.js / options.js をそのまま使うため。build.mjs で検査する) -->
     <main>
       <div class="head">
         <h1 class="title">Smart Keysmith <span class="version" id="version"></span></h1>
@@ -90,7 +88,6 @@
             <button id="importBtn">読み込み</button>
             <button id="resetBtn" class="danger">初期プリセットに戻す</button>
           </div>
-          <!-- options.js が使う id。ファイルへの書き出しは拡張だけなので、Web 版では出さない -->
           <div class="hint export-target" id="exportTargetRow" hidden><label for="exportFileName">書き出し先:</label> <span id="exportDir">(フォルダは初回に選びます)</span><span class="export-sep">/</span><input type="text" id="exportFileName" spellcheck="false" autocomplete="off"> <button id="changeExportTarget" class="small">フォルダを変更</button></div>
         </section>
       </div>

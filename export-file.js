@@ -1,17 +1,8 @@
-// 書き出しを、選んだフォルダの中の決まったファイルへの上書きにする(git で管理しているフォルダに置いて差分を見るため)。
-//
-// フォルダは初回に showDirectoryPicker で選び、そのハンドルを IndexedDB に覚えておく。ファイル名は画面の欄で決め、
-// 同じ IndexedDB に覚える(どちらもブラウザ・プロフィールごと)。
-// ファイルではなくフォルダを選ぶのは、画面に「フォルダ名/ファイル名」を出すため(ファイルのハンドルからは
-// ファイル名しか分からない。フォルダのハンドルもフォルダ名だけで、フルパスは分からない)。
-// 拡張だけで使う(platform.js の EXPORT_FILE)。Web 版と、showDirectoryPicker が無いブラウザ(Brave など)では
-// これまでどおりテキスト欄に出すだけにする。
-
 const DB_NAME = "export-file";
 const STORE = "handles";
 const DIR_KEY = "exportDir";
 const NAME_KEY = "fileName";
-const OLD_FILE_KEY = "exportFile"; // 1.3.0 で覚えていたファイルのハンドル。ファイル名の初期値にだけ使う
+const OLD_FILE_KEY = "exportFile";
 const DEFAULT_NAME = "smart-keysmith-settings.json";
 
 export const canPickFolder = typeof window.showDirectoryPicker === "function";
@@ -49,16 +40,12 @@ async function load(key) {
 
 const save = (key, value) => withStore("readwrite", (store) => store.put(value, key));
 
-// 覚えている書き出し先のフォルダのハンドル。なければ null
 export const loadExportDir = () => load(DIR_KEY);
 
-// 書き出すファイル名。決めていなければ、1.3.0 で選んでいたファイルの名前か、初期値
 export async function loadFileName() {
   return (await load(NAME_KEY)) ?? (await load(OLD_FILE_KEY))?.name ?? DEFAULT_NAME;
 }
 
-// 欄に入れられた名前を確かめて覚える。フォルダの外を指す名前は受け付けない。.json が無ければ足す。
-// 覚えた名前を返す。使えない名前なら例外
 export async function saveFileName(input) {
   let name = input.trim();
   if (!name || /[/\\:]/.test(name) || name.startsWith(".")) {
@@ -69,11 +56,10 @@ export async function saveFileName(input) {
   return name;
 }
 
-// フォルダを選ぶ。キャンセルなら null
 async function pickDir(current) {
   try {
     const dir = await window.showDirectoryPicker({
-      id: DB_NAME, // 前回選んだフォルダから開く
+      id: DB_NAME,
       mode: "readwrite",
       ...(current ? { startIn: current } : {})
     });
@@ -85,15 +71,10 @@ async function pickDir(current) {
   }
 }
 
-// text を書き出し先のフォルダの、決めたファイル名のファイルに上書きする(無ければ作る)。
-// ボタンを押した処理の中で呼ぶ(フォルダの選択と許可の確認にクリックが要る)。chooseDir ならフォルダを選び直す。
-// 戻り値: { path: "フォルダ名/ファイル名" } / null キャンセル。 canPickFolder が false なら呼ばない。
-// フォルダが消された・移動されたなどで書けなければ例外(選び直してもらう)。
 export async function exportToFile(text, { chooseDir = false } = {}) {
   const name = await loadFileName();
   const current = await loadExportDir();
   let dir = chooseDir ? null : current;
-  // 書き込みの許可はブラウザを再起動すると確認し直しになる。断られたら選び直してもらう
   if (dir && (await dir.queryPermission({ mode: "readwrite" })) !== "granted") {
     if ((await dir.requestPermission({ mode: "readwrite" })) !== "granted") dir = null;
   }

@@ -103,7 +103,6 @@ button.danger {
   justify-content: space-between;
 }
 
-/* 書き出し先: フォルダ名 / ファイル名の欄 / フォルダを変更 */
 .export-target {
   display: flex;
   flex-wrap: wrap;
@@ -178,7 +177,6 @@ input:disabled {
   margin-top: 10px;
 }
 
-/* プリセット一覧 */
 .presets {
   list-style: none;
   margin: 0;
@@ -220,7 +218,6 @@ input:disabled {
   font-weight: 600;
 }
 
-/* ハンドルだけを draggable にしているので、ラジオや名前ボタンは普段どおり押せる */
 .drag-handle {
   flex: 0 0 auto;
   color: var(--muted);
@@ -253,7 +250,6 @@ input:disabled {
   color: var(--muted);
 }
 
-/* 削除も普段は控えめな色にして、押せそうなときだけ赤くする */
 .row-btn.danger {
   color: var(--muted);
 }
@@ -276,7 +272,6 @@ input:disabled {
   background: color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
-/* マウスで並べ替え中、離したときに入る位置。行の境目に重ねる */
 .presets {
   position: relative;
 }
@@ -292,7 +287,6 @@ input:disabled {
   pointer-events: none;
 }
 
-/* 編集フォーム */
 .panel {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -344,7 +338,6 @@ input:disabled {
   width: 76px;
 }
 
-/* プレビュー */
 .preview {
   margin-top: 18px;
   padding: 12px 14px;
@@ -397,7 +390,6 @@ input:disabled {
   display: none;
 }
 
-/* 確認と通知 */
 .confirm {
   position: fixed;
   left: 50%;
@@ -443,7 +435,6 @@ input:disabled {
   white-space: nowrap;
 }
 
-/* 通知の地色は文字色の反転なので、ボタンは地の上で読める色にする */
 .status .undo {
   flex: 0 0 auto;
   padding: 0;
